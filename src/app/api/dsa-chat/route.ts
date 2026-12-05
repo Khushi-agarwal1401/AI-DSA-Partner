@@ -183,6 +183,15 @@ function buildFallbackReply(message: string, currentTopic?: string): DsaModelRep
   }
 
   const topicLabel = currentTopic || 'Data Structures & Algorithms';
+  const wantsReveal = /reveal|show.*solution|show.*answer/i.test(lower);
+  if (wantsReveal) {
+    return {
+      topic: topicLabel,
+      action: 'answer',
+      reply: `Brief Solution — ${topicLabel}:\n1. Identify the core invariant or data structure for the problem.\n2. Walk through the inputs step by step updating state.\n3. Return the final result once the stopping condition is met.\n\n(Note: Live AI provider was unavailable; try again or pick a practice pack from the library for a full step-by-step trace.)`,
+    };
+  }
+
   return {
     topic: topicLabel,
     action: 'hint',
@@ -205,6 +214,7 @@ function buildDsaPrompt(
 
 RULES:
 - Guide the learner with thoughtful Socratic questions and progressive hints; NEVER dump the full final solution unless the learner explicitly asks to reveal it or has already demonstrated understanding.
+- When the learner explicitly asks to reveal or show the solution, set action="answer" and provide a brief, clear step-by-step solution (approach + short numbered trace + final answer + 1-sentence key takeaway).
 - Confirm what is correct in the learner's reasoning, isolate one gap or misconception, and ask a guiding question.
 - If the learner picks a DSA topic (e.g., Two Pointers, Stack, BFS, DFS, Linked List, Sliding Window, Sorting, Trees, Dynamic Programming, etc.) or asks a general DSA question, provide a concise Concept Card and a small concrete Practice Problem (without giving away the solution!) so they can practice it interactively.
 - If the learner asks something completely unrelated to computer science / DSA, set action="reject" and neutrally redirect them back to DSA topics.

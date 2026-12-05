@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { Phase, UnderstandingLabel, ChatResponse } from '@/lib/schema';
+import { getPackProgressMap, recordPackProgress, type ProgressMap } from '@/lib/progress';
 import type {
   ConceptCardData,
   DsaChatResponse,
@@ -48,6 +49,7 @@ export interface SessionState {
   status: 'idle' | 'sending' | 'error';
   assessment: ChatResponse['assessment'];
   pendingRetry: PendingRetry | null;
+  progressMap: ProgressMap;
 }
 
 interface SessionStore extends SessionState {
@@ -63,6 +65,7 @@ interface SessionStore extends SessionState {
   setPendingRetry: (pending: PendingRetry | null) => void;
   optimisticAddUserMessage: (content: string) => void;
   enterLobby: () => void;
+  refreshProgress: () => void;
   reset: () => void;
   startNewRun: (packId?: string, preserveHistory?: boolean) => Promise<void>;
 }
@@ -109,6 +112,7 @@ const initialState: SessionState = {
   status: 'idle',
   assessment: null,
   pendingRetry: null,
+  progressMap: {},
 };
 
 export const useSessionStore = create<SessionStore>((set, get) => ({
@@ -141,30 +145,37 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   },
 
   applyChatResponse: (response) =>
-    set((prev) => ({
-      sessionToken: response.token,
-      phase: response.state.phase,
-      turn: response.state.turn,
-      hintsUsed: response.state.hintsUsed,
-      clarificationUsed: response.state.clarificationUsed,
-      pointers: response.state.pointers,
-      foundIndex: response.state.foundIndex,
-      label: response.state.label,
-      assessment: response.assessment,
-      status: 'idle',
-      pendingRetry: null,
-      messages: [
-        ...prev.messages,
-        {
-          id: crypto.randomUUID(),
-          role: 'assistant',
-          content: response.tutor.text,
-          action: response.tutor.action,
-          isFallback: response.tutor.isFallback,
-          timestamp: Date.now(),
-        },
-      ],
-    })),
+    set((prev) => {
+      const nextProgress = response.assessment
+        ? recordPackProgress(prev.packId, response.assessment.level)
+        : prev.progressMap;
+
+      return {
+        sessionToken: response.token,
+        phase: response.state.phase,
+        turn: response.state.turn,
+        hintsUsed: response.state.hintsUsed,
+        clarificationUsed: response.state.clarificationUsed,
+        pointers: response.state.pointers,
+        foundIndex: response.state.foundIndex,
+        label: response.state.label,
+        assessment: response.assessment,
+        progressMap: nextProgress,
+        status: 'idle',
+        pendingRetry: null,
+        messages: [
+          ...prev.messages,
+          {
+            id: crypto.randomUUID(),
+            role: 'assistant',
+            content: response.tutor.text,
+            action: response.tutor.action,
+            isFallback: response.tutor.isFallback,
+            timestamp: Date.now(),
+          },
+        ],
+      };
+    }),
 
   applyGeneralDsaResponse: (response) =>
     set((prev) => ({
@@ -222,12 +233,19 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   enterLobby: () =>
     set({
       ...initialState,
+      progressMap: getPackProgressMap(),
       messages: [createLobbyWelcomeMessage()],
+    }),
+
+  refreshProgress: () =>
+    set({
+      progressMap: getPackProgressMap(),
     }),
 
   reset: () =>
     set({
       ...initialState,
+      progressMap: getPackProgressMap(),
       messages: [createLobbyWelcomeMessage()],
     }),
 

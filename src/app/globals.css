@@ -103,7 +103,7 @@ body {
 }
 
 /* Smooth theme color interpolation when View Transitions are unavailable or OS theme changes */
-:where(body, header, main, section, aside, dialog, textarea, select, button, span, div) {
+:where(body, header, main, section, aside, dialog, textarea, input, select, button, span, div) {
   transition-property: background-color, border-color, color, fill, stroke;
   transition-duration: 320ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);

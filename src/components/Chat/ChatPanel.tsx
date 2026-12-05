@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { MessageSquareText, Sparkles } from 'lucide-react';
+import { CheckCircle2, MessageSquareText, Search, Sparkles } from 'lucide-react';
 import { useSessionStore } from '@/lib/store';
 import { MessageBubble } from './MessageBubble';
 import { TypingIndicator } from './TypingIndicator';
@@ -14,40 +14,84 @@ interface ChatPanelProps {
   onQuickTopic?: (topic: string) => void;
 }
 
-const STARTER_TOPICS = [
-  { label: 'Binary Search', featured: true },
-  { label: 'Sum of array', featured: false },
-  { label: 'Count even numbers', featured: false },
-  { label: 'Find maximum', featured: false },
-  { label: 'Second largest', featured: false },
-  { label: 'Check if sorted', featured: false },
-  { label: 'Count frequency', featured: false },
-  { label: 'Check palindrome', featured: false },
-  { label: 'Linear search', featured: false },
-  { label: 'Reverse an array', featured: false },
-  { label: 'Two pointers', featured: false },
-  { label: 'Two Sum (Hash Map)', featured: false },
-  { label: 'Stack: balanced brackets', featured: false },
-  { label: 'Queue (FIFO)', featured: false },
-  { label: 'Sliding window', featured: false },
-  { label: 'BFS', featured: false },
-  { label: 'DFS', featured: false },
-  { label: 'Bubble sort', featured: false },
-  { label: 'Insertion sort', featured: false },
-  { label: 'Linked list reversal', featured: false },
-  { label: 'Recursion (Factorial)', featured: false },
-  { label: 'Dynamic Programming (Fibonacci)', featured: false },
+type Category =
+  | 'All'
+  | 'Basic'
+  | 'Arrays & Search'
+  | 'Stacks & Queues'
+  | 'Sorting'
+  | 'Graphs & DP';
+
+const CATEGORIES: Category[] = [
+  'All',
+  'Basic',
+  'Arrays & Search',
+  'Stacks & Queues',
+  'Sorting',
+  'Graphs & DP',
+];
+
+const STARTER_TOPICS: Array<{
+  id: string;
+  label: string;
+  category: Exclude<Category, 'All'>;
+  featured?: boolean;
+}> = [
+  { id: 'binary-search', label: 'Binary Search', category: 'Arrays & Search', featured: true },
+  { id: 'sum-of-array', label: 'Sum of array', category: 'Basic' },
+  { id: 'count-even-numbers', label: 'Count even numbers', category: 'Basic' },
+  { id: 'find-maximum', label: 'Find maximum', category: 'Basic' },
+  { id: 'find-second-largest', label: 'Second largest', category: 'Basic' },
+  { id: 'check-sorted', label: 'Check if sorted', category: 'Basic' },
+  { id: 'count-frequency', label: 'Count frequency', category: 'Basic' },
+  { id: 'check-palindrome', label: 'Check palindrome', category: 'Basic' },
+  { id: 'linear-search', label: 'Linear search', category: 'Arrays & Search' },
+  { id: 'reverse-array', label: 'Reverse an array', category: 'Arrays & Search' },
+  { id: 'two-pointers', label: 'Two pointers', category: 'Arrays & Search' },
+  { id: 'two-sum-hashmap', label: 'Two Sum (Hash Map)', category: 'Arrays & Search' },
+  { id: 'sliding-window', label: 'Sliding window', category: 'Arrays & Search' },
+  { id: 'stack-balanced-brackets', label: 'Stack: balanced brackets', category: 'Stacks & Queues' },
+  { id: 'queue-fifo', label: 'Queue (FIFO)', category: 'Stacks & Queues' },
+  { id: 'linked-list-reversal', label: 'Linked list reversal', category: 'Stacks & Queues' },
+  { id: 'bubble-sort', label: 'Bubble sort', category: 'Sorting' },
+  { id: 'insertion-sort', label: 'Insertion sort', category: 'Sorting' },
+  { id: 'bfs', label: 'BFS', category: 'Graphs & DP' },
+  { id: 'dfs-graph', label: 'DFS', category: 'Graphs & DP' },
+  { id: 'factorial-recursion', label: 'Recursion (Factorial)', category: 'Graphs & DP' },
+  { id: 'fibonacci-dp', label: 'Dynamic Programming (Fibonacci)', category: 'Graphs & DP' },
 ];
 
 export function ChatPanel({ onSubmit, onRetry, onQuickTopic }: ChatPanelProps) {
-  const { messages, status, phase, mode, packTitle } = useSessionStore();
+  const { messages, status, phase, mode, packTitle, progressMap, refreshProgress } =
+    useSessionStore();
+  const [selectedCategory, setSelectedCategory] = useState<Category>('All');
+  const [query, setQuery] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
   const isComplete = mode === 'pack' && (phase === 'complete' || phase === 'revealed');
   const showQuickTopics = mode === 'lobby' && messages.length <= 1 && status !== 'sending';
 
   useEffect(() => {
+    refreshProgress();
+  }, [refreshProgress]);
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages.length, status]);
+
+  const filteredTopics = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return STARTER_TOPICS.filter((topic) => {
+      const catMatch = selectedCategory === 'All' || topic.category === selectedCategory;
+      const textMatch =
+        !q ||
+        topic.label.toLowerCase().includes(q) ||
+        topic.category.toLowerCase().includes(q);
+      return catMatch && textMatch;
+    });
+  }, [selectedCategory, query]);
+
+  const practicedCount = Object.keys(progressMap).length;
 
   return (
     <section
@@ -102,27 +146,105 @@ export function ChatPanel({ onSubmit, onRetry, onQuickTopic }: ChatPanelProps) {
         </AnimatePresence>
 
         {showQuickTopics && onQuickTopic && (
-          <div className="pl-10.5 pt-1">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-text-secondary">
-              <Sparkles className="h-3.5 w-3.5 text-low-pointer" aria-hidden="true" />
-              Select a practice problem or type any DSA question below:
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {STARTER_TOPICS.map((topic) => (
-                <button
-                  key={topic.label}
-                  type="button"
-                  onClick={() => onQuickTopic(topic.label)}
-                  className={`inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    topic.featured
-                      ? 'border-low-pointer/40 bg-low-pointer/10 text-low-pointer hover:bg-low-pointer/15'
-                      : 'border-border bg-surface text-text hover:bg-panel-muted'
-                  }`}
-                >
-                  {topic.label}
-                </button>
-              ))}
+          <div className="sm:pl-10.5 pt-1 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
+                <Sparkles className="h-3.5 w-3.5 text-low-pointer" aria-hidden="true" />
+                Practice Library ({STARTER_TOPICS.length} topics)
+              </p>
+              {practicedCount > 0 && (
+                <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success">
+                  {practicedCount}/{STARTER_TOPICS.length} practiced
+                </span>
+              )}
             </div>
+
+            {/* Category filter + search */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter topics by category">
+                {CATEGORIES.map((category) => {
+                  const active = selectedCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedCategory(category)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                        active
+                          ? 'bg-low-pointer text-white'
+                          : 'bg-surface border border-border text-text-secondary hover:bg-panel-muted hover:text-text'
+                      }`}
+                    >
+                      {category}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative sm:w-48">
+                <label htmlFor="topic-search" className="sr-only">
+                  Filter DSA topics
+                </label>
+                <Search
+                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-secondary"
+                  aria-hidden="true"
+                />
+                <input
+                  id="topic-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Filter topics…"
+                  className="h-9 w-full rounded-xl border border-border bg-surface pl-8 pr-3 text-xs text-text placeholder:text-text-secondary/75"
+                />
+              </div>
+            </div>
+
+            {filteredTopics.length === 0 ? (
+              <p className="text-xs text-text-secondary py-2">
+                No preset matches &ldquo;{query}&rdquo;—you can still ask it directly below!
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {filteredTopics.map((topic) => {
+                  const level = progressMap[topic.id];
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => onQuickTopic(topic.label)}
+                      title={level ? `Best: ${level}` : undefined}
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        topic.featured
+                          ? 'border-low-pointer/40 bg-low-pointer/10 text-low-pointer hover:bg-low-pointer/15'
+                          : 'border-border bg-surface text-text hover:bg-panel-muted'
+                      }`}
+                    >
+                      {level === 'Demonstrated Understanding' && (
+                        <CheckCircle2
+                          className="h-3.5 w-3.5 shrink-0 text-success"
+                          aria-label="Demonstrated Understanding"
+                        />
+                      )}
+                      {level === 'Developing' && (
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full bg-warning"
+                          aria-label="Developing"
+                        />
+                      )}
+                      {level === 'Getting Started' && (
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full bg-error"
+                          aria-label="Getting Started"
+                        />
+                      )}
+                      <span>{topic.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

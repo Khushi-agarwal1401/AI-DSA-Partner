@@ -124,6 +124,30 @@ function traceEvidence(extracted: Record<string, unknown>): string | null {
   }.`;
 }
 
+function formatStepLine(step: Record<string, unknown>, idx: number): string {
+  const fields = Object.entries(step)
+    .map(([k, v]) => `${k}=${Array.isArray(v) ? `[${v.join(',')}]` : String(v)}`)
+    .join(', ');
+  return `${idx + 1}. ${fields}`;
+}
+
+function formatBriefSolution(pack: ProblemPack): string {
+  const stepLines = pack.reference.steps
+    .map((step, idx) => formatStepLine(step, idx))
+    .join('\n');
+  const takeaway = pack.conceptCard.importantPoints[0] ?? pack.conceptCard.objective;
+
+  return [
+    `Brief Solution — ${pack.title}:`,
+    pack.reference.explanation,
+    '',
+    'Step-by-step trace:',
+    stepLines,
+    '',
+    `Key idea: ${takeaway}`,
+  ].join('\n');
+}
+
 function selectTutorText(
   pack: ProblemPack,
   analysis: TurnAnalysis,
@@ -132,14 +156,16 @@ function selectTutorText(
   ruleHitText: string | null,
   phaseAfter: SessionState['phase']
 ): string {
+  const briefSolution = formatBriefSolution(pack);
+
   if (ruleHitType) {
     if (controllerResult.isRevealed) {
       if (ruleHitType === 'reveal') {
-        return pack.reference.explanation;
+        return briefSolution;
       }
-      return `${ruleHitText ?? ''}\n\nThat was your final turn, so here is the worked solution:\n${pack.reference.explanation}`.trim();
+      return `${ruleHitText ?? ''}\n\nThat was your final turn, so here is the brief worked solution:\n${briefSolution}`.trim();
     }
-    return ruleHitText ?? pack.reference.explanation;
+    return ruleHitText ?? briefSolution;
   }
 
   switch (controllerResult.allowedAction) {
@@ -156,7 +182,7 @@ function selectTutorText(
         `Your trace matches the reference. ${pack.reference.explanation}`
       );
     case 'answer':
-      return pack.reference.explanation;
+      return briefSolution;
     default:
       return analysis.hintText.trim() || pack.hintLadder[0];
   }
@@ -271,7 +297,7 @@ export async function processChatTurn(
     if (ruleHit) {
       ruleHitType = ruleHit.type;
       ruleHitText =
-        ruleHit.type === 'reveal' ? pack.reference.explanation : ruleHit.text;
+        ruleHit.type === 'reveal' ? formatBriefSolution(pack) : ruleHit.text;
     } else {
       // Normal LLM flow: one call per turn, with one stricter retry when the
       // provider returns invalid JSON or a payload that fails TurnAnalysis.
@@ -406,6 +432,7 @@ export async function processChatTurn(
               controllerResult.isRevealed,
               true
             ),
+            referenceSteps: pack.reference.steps,
           }
         : null,
     };

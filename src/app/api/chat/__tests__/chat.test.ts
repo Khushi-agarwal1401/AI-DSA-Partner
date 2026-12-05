@@ -133,6 +133,7 @@ describe('/api/chat', () => {
       expect(response.tutor.action).toBe('summary');
       expect(response.tutor.text).toContain('Correct!');
       expect(response.assessment?.level).toBe('Demonstrated Understanding');
+      expect(response.assessment?.referenceSteps).toHaveLength(3);
     });
   });
 
@@ -430,6 +431,9 @@ describe('/api/chat', () => {
       expect(response.state.label).toBe('Getting Started');
       expect(response.state.foundIndex).toBe(5);
       expect(response.tutor.action).toBe('answer');
+      expect(response.tutor.text).toContain('Brief Solution');
+      expect(response.tutor.text).toContain('Step-by-step trace:');
+      expect(response.tutor.text).toContain('Key idea:');
       expect(response.assessment?.level).toBe('Getting Started');
     });
 

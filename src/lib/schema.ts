@@ -69,6 +69,7 @@ export const ChatResponse = z.object({
       evidence: z.string(),
       misconceptions: z.array(z.string()),
       nextStep: z.string(),
+      referenceSteps: z.array(z.record(z.string(), z.unknown())).optional(),
     })
     .nullable(),
 });

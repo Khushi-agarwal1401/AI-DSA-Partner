@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, KeyboardEvent, FormEvent } from 'react';
-import { Send, X, RotateCw, AlertCircle } from 'lucide-react';
+import { Send, X, RotateCw, AlertCircle, ListChecks } from 'lucide-react';
 import { useSessionStore } from '@/lib/store';
 
 interface ComposerProps {
@@ -57,6 +57,11 @@ export function Composer({ onSubmit, onRetry }: ComposerProps) {
 
   const handleClear = () => {
     setMessage('');
+    textareaRef.current?.focus();
+  };
+
+  const handleInsertOutline = () => {
+    setMessage('Initial state:\nStep 1:\nStep 2:\nFinal answer:');
     textareaRef.current?.focus();
   };
 
@@ -132,6 +137,17 @@ export function Composer({ onSubmit, onRetry }: ComposerProps) {
             </p>
 
             <div className="flex items-center gap-1.5">
+              {mode === 'pack' && message.length === 0 && !isSending && !isComplete && (
+                <button
+                  type="button"
+                  onClick={handleInsertOutline}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-panel-muted/60 px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-panel-muted hover:text-text"
+                >
+                  <ListChecks className="h-3.5 w-3.5 text-low-pointer" aria-hidden="true" />
+                  <span className="hidden sm:inline">Trace Outline</span>
+                </button>
+              )}
+
               {message.length > 0 && !isSending && !isComplete && (
                 <button
                   type="button"
