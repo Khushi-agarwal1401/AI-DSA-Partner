@@ -1,26 +1,234 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Light theme tokens */
+  --surface: #f8fafc;
+  --surface-elevated: #ffffff;
+  --panel: #ffffff;
+  --panel-muted: #f1f5f9;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --low-pointer: #2563eb;
+  --mid-pointer: #0f766e;
+  --high-pointer: #7c3aed;
+  --success: #15803d;
+  --warning: #b45309;
+  --error: #be123c;
+  --fallback-bg: #fef3c7;
+  --fallback-border: #f59e0b;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --surface: #0b1120;
+    --surface-elevated: #111827;
+    --panel: #162032;
+    --panel-muted: #1e293b;
+    --text: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border: #263349;
+    --border-strong: #334155;
+    --low-pointer: #60a5fa;
+    --mid-pointer: #2dd4bf;
+    --high-pointer: #a78bfa;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --error: #fb7185;
+    --fallback-bg: #451a03;
+    --fallback-border: #d97706;
   }
 }
 
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --surface: #0b1120;
+  --surface-elevated: #111827;
+  --panel: #162032;
+  --panel-muted: #1e293b;
+  --text: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border: #263349;
+  --border-strong: #334155;
+  --low-pointer: #60a5fa;
+  --mid-pointer: #2dd4bf;
+  --high-pointer: #a78bfa;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #fb7185;
+  --fallback-bg: #451a03;
+  --fallback-border: #d97706;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-panel: var(--panel);
+  --color-panel-muted: var(--panel-muted);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-low-pointer: var(--low-pointer);
+  --color-mid-pointer: var(--mid-pointer);
+  --color-high-pointer: var(--high-pointer);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-fallback-bg: var(--fallback-bg);
+  --color-fallback-border: var(--fallback-border);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth theme color interpolation when View Transitions are unavailable or OS theme changes */
+:where(body, header, main, section, aside, dialog, textarea, select, button, span, div) {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 320ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Disable element CSS transitions briefly during View Transition snapshot capture */
+html.theme-view-transition *,
+html.theme-view-transition *::before,
+html.theme-view-transition *::after {
+  transition: none !important;
+}
+
+/* Smooth radial reveal for Dark <-> Light switching via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: theme-radial-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .theme-icon-sun,
+  .theme-icon-moon {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+
+  button:hover .theme-icon-sun,
+  button:hover .theme-icon-moon {
+    transform: rotate(15deg) scale(1.08);
+  }
+}
+
+@keyframes theme-radial-reveal {
+  from {
+    clip-path: circle(0px at var(--theme-x, 95%) var(--theme-y, 28px));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 95%) var(--theme-y, 28px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Native dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(2 6 23 / 0.55);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Progressive enhancement: auto-sizing textarea */
+.auto-size-textarea {
+  width: 100%;
+  min-block-size: 4.75rem;
+  max-block-size: 11rem;
+  field-sizing: content;
+}
+
+/* Subtle custom focus rings */
+@layer base {
+  :where(button, a, textarea, input, select):focus-visible {
+    outline: 2px solid var(--low-pointer);
+    outline-offset: 2px;
+  }
+}
+
+/* Theme toggle icon visibility without JS-only class dependence */
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-sun {
+    display: inline-flex;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-moon {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-sun {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-moon {
+  display: inline-flex;
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }
