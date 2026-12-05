@@ -22,17 +22,29 @@ import { stagger, fadeIn } from '@/lib/motion';
 function matchPracticePackId(text: string): string | null {
   const trimmed = text.trim();
   if (/\bbinary[\s-]?search\b/i.test(trimmed)) return 'binary-search';
+  if (/\bsum(\s*of)?\s*array\b/i.test(trimmed)) return 'sum-of-array';
+  if (/\bcount\s*even(\s*numbers?)?\b/i.test(trimmed)) return 'count-even-numbers';
+  if (/\b(check\s*)?palindrome\b/i.test(trimmed)) return 'check-palindrome';
+  if (/\b(find\s*)?second\s*largest\b/i.test(trimmed)) return 'find-second-largest';
+  if (/\bcheck\s*(if\s*)?(array\s*(is\s*)?)?sorted\b/i.test(trimmed)) return 'check-sorted';
+  if (/\bcount\s*(element\s*)?frequency\b/i.test(trimmed)) return 'count-frequency';
   if (/\bfind\s*(the\s*)?(max|maximum)\b/i.test(trimmed)) return 'find-maximum';
   if (/\blinear[\s-]?search\b/i.test(trimmed)) return 'linear-search';
+  if (/\btwo[\s-]?sum\b/i.test(trimmed)) return 'two-sum-hashmap';
   if (/\btwo[\s-]?pointers?\b/i.test(trimmed)) return 'two-pointers';
   if (/\b(stack(\s*:\s*|\s+)balanced\s*brackets?|balanced\s*brackets?|stack)\b/i.test(trimmed))
     return 'stack-balanced-brackets';
+  if (/\b(queue(\s*\(fifo\))?|fifo)\b/i.test(trimmed)) return 'queue-fifo';
   if (/\breverse(\s*an)?\s*array\b/i.test(trimmed)) return 'reverse-array';
   if (/\bsliding[\s-]?window\b/i.test(trimmed)) return 'sliding-window';
   if (/\b(bfs|breadth[\s-]?first)\b/i.test(trimmed)) return 'bfs';
+  if (/\b(dfs|depth[\s-]?first)\b/i.test(trimmed)) return 'dfs-graph';
   if (/\bbubble[\s-]?sort\b/i.test(trimmed)) return 'bubble-sort';
+  if (/\binsertion[\s-]?sort\b/i.test(trimmed)) return 'insertion-sort';
   if (/\b(linked\s*list(\s*reversal)?|reverse\s*(a\s*)?linked\s*list)\b/i.test(trimmed))
     return 'linked-list-reversal';
+  if (/\b(recursion|factorial)\b/i.test(trimmed)) return 'factorial-recursion';
+  if (/\b(dynamic\s*programming|fibonacci|\bdp\b)\b/i.test(trimmed)) return 'fibonacci-dp';
   return null;
 }
 

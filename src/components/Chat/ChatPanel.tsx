@@ -16,15 +16,27 @@ interface ChatPanelProps {
 
 const STARTER_TOPICS = [
   { label: 'Binary Search', featured: true },
+  { label: 'Sum of array', featured: false },
+  { label: 'Count even numbers', featured: false },
   { label: 'Find maximum', featured: false },
+  { label: 'Second largest', featured: false },
+  { label: 'Check if sorted', featured: false },
+  { label: 'Count frequency', featured: false },
+  { label: 'Check palindrome', featured: false },
   { label: 'Linear search', featured: false },
-  { label: 'Two pointers', featured: false },
-  { label: 'Stack: balanced brackets', featured: false },
   { label: 'Reverse an array', featured: false },
+  { label: 'Two pointers', featured: false },
+  { label: 'Two Sum (Hash Map)', featured: false },
+  { label: 'Stack: balanced brackets', featured: false },
+  { label: 'Queue (FIFO)', featured: false },
   { label: 'Sliding window', featured: false },
   { label: 'BFS', featured: false },
+  { label: 'DFS', featured: false },
   { label: 'Bubble sort', featured: false },
+  { label: 'Insertion sort', featured: false },
   { label: 'Linked list reversal', featured: false },
+  { label: 'Recursion (Factorial)', featured: false },
+  { label: 'Dynamic Programming (Fibonacci)', featured: false },
 ];
 
 export function ChatPanel({ onSubmit, onRetry, onQuickTopic }: ChatPanelProps) {

@@ -1,10 +1,18 @@
 import { PRACTICE_PACKS } from '../practice-packs';
+import { MORE_PRACTICE_PACKS } from '../more-practice-packs';
+import { BASIC_PRACTICE_PACKS } from '../basic-practice-packs';
 import { getAllPacks, getEnabledPackIds, getPackById } from '../index';
 
+const ALL_EXTRA_PACKS = [
+  ...BASIC_PRACTICE_PACKS,
+  ...PRACTICE_PACKS,
+  ...MORE_PRACTICE_PACKS,
+];
+
 describe('Practice ProblemPacks contract', () => {
-  it('registers binary-search plus all 9 practice problem packs', () => {
-    expect(getAllPacks()).toHaveLength(10);
-    for (const pack of PRACTICE_PACKS) {
+  it('registers binary-search plus all 21 additional practice problem packs (22 total)', () => {
+    expect(getAllPacks()).toHaveLength(22);
+    for (const pack of ALL_EXTRA_PACKS) {
       expect(getPackById(pack.id)).toBe(pack);
     }
   });
@@ -14,13 +22,13 @@ describe('Practice ProblemPacks contract', () => {
     delete process.env.ENABLED_PACKS;
     expect(getEnabledPackIds()).toEqual(['binary-search']);
     process.env.ENABLED_PACKS = 'all';
-    expect(getEnabledPackIds()).toHaveLength(10);
+    expect(getEnabledPackIds()).toHaveLength(22);
     if (prev === undefined) delete process.env.ENABLED_PACKS;
     else process.env.ENABLED_PACKS = prev;
   });
 
   it('gives every pack non-empty misconceptions and hint-ladder entries free of forbidden reveal regexes', () => {
-    for (const pack of PRACTICE_PACKS) {
+    for (const pack of ALL_EXTRA_PACKS) {
       expect(pack.misconceptions.length).toBeGreaterThan(0);
       for (const m of pack.misconceptions) {
         expect(m.id.length).toBeGreaterThan(0);
@@ -34,7 +42,7 @@ describe('Practice ProblemPacks contract', () => {
     }
   });
 
-  it('verifies reference extractions and rejects typical misconceptions for all 9 packs', () => {
+  it('verifies reference extractions and rejects typical misconceptions for all 15 extra packs', () => {
     const cases: Array<{
       id: string;
       valid: Record<string, unknown>;
@@ -84,6 +92,66 @@ describe('Practice ProblemPacks contract', () => {
         id: 'linked-list-reversal',
         valid: { reversedOrder: ['3', '2', '1'], savedNextBeforeRewire: true, overwroteNextTooEarly: false, returnedHead: '3' },
         wrong: { reversedOrder: ['1'], savedNextBeforeRewire: false, overwroteNextTooEarly: true, returnedHead: '1' },
+      },
+      {
+        id: 'two-sum-hashmap',
+        valid: { indices: [0, 1], complementChecked: true, usedNestedLoops: false, mapStatesCorrect: true },
+        wrong: { indices: [0, 1], complementChecked: false, usedNestedLoops: true, mapStatesCorrect: false },
+      },
+      {
+        id: 'dfs-graph',
+        valid: { visitOrder: ['A', 'B', 'D', 'C', 'E'], backtrackedToA: true, usedBfsOrder: false },
+        wrong: { visitOrder: ['A', 'B', 'C', 'D', 'E'], backtrackedToA: false, usedBfsOrder: true },
+      },
+      {
+        id: 'queue-fifo',
+        valid: { dequeuedValue: 4, frontValue: 7, finalQueue: [7, 9], confusedWithStack: false },
+        wrong: { dequeuedValue: 7, frontValue: 4, finalQueue: [4, 9], confusedWithStack: true },
+      },
+      {
+        id: 'insertion-sort',
+        valid: { finalArray: [2, 3, 5, 8], totalShifts: 5, stepTraceCorrect: true },
+        wrong: { finalArray: [2, 3, 5, 8], totalShifts: 2, stepTraceCorrect: false },
+      },
+      {
+        id: 'factorial-recursion',
+        valid: { result: 24, callCount: 5, baseCaseIdentified: true, missingBaseCase: false },
+        wrong: { result: 0, callCount: 4, baseCaseIdentified: false, missingBaseCase: true },
+      },
+      {
+        id: 'fibonacci-dp',
+        valid: { table: [0, 1, 1, 2, 3, 5], result: 5, usedBottomUp: true },
+        wrong: { table: [1, 1, 2, 3, 5, 8], result: 8, usedBottomUp: false },
+      },
+      {
+        id: 'sum-of-array',
+        valid: { runningSums: [3, 8, 10, 18, 20], totalSum: 20, initializedZero: true },
+        wrong: { runningSums: [3, 8, 10, 18], totalSum: 18, initializedZero: false },
+      },
+      {
+        id: 'count-even-numbers',
+        valid: { evenValues: [4, 10, 8], evenCount: 3, checkedIndicesInsteadOfValues: false },
+        wrong: { evenValues: [4, 10, 8], evenCount: 2, checkedIndicesInsteadOfValues: true },
+      },
+      {
+        id: 'check-palindrome',
+        valid: { isPalindrome: true, comparisons: 3, checkedAllPairs: true, checkedEndsOnly: false },
+        wrong: { isPalindrome: true, comparisons: 1, checkedAllPairs: false, checkedEndsOnly: true },
+      },
+      {
+        id: 'find-second-largest',
+        valid: { largest: 35, secondLargest: 34, shiftedOldMax: true },
+        wrong: { largest: 35, secondLargest: 10, shiftedOldMax: false },
+      },
+      {
+        id: 'check-sorted',
+        valid: { isSorted: false, inversionPair: [2, 3], checkedAdjacentPairs: true },
+        wrong: { isSorted: true, inversionPair: [], checkedAdjacentPairs: false },
+      },
+      {
+        id: 'count-frequency',
+        valid: { count: 3, indices: [0, 2, 4], scannedFullArray: true },
+        wrong: { count: 1, indices: [0], scannedFullArray: false },
       },
     ];
 

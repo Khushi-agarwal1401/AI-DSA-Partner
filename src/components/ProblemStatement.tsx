@@ -29,6 +29,11 @@ export function ProblemStatement() {
       ? (rawInput.edges as string[])
       : null;
 
+  const operations =
+    rawInput && Array.isArray(rawInput.operations)
+      ? (rawInput.operations as string[])
+      : null;
+
   const startNode =
     rawInput && typeof rawInput.start === 'string' ? rawInput.start : undefined;
 
@@ -189,6 +194,23 @@ export function ProblemStatement() {
                   className="rounded-lg border border-border bg-panel px-2.5 py-1 font-mono text-sm font-semibold text-text"
                 >
                   {edge}
+                </span>
+              ))}
+            </div>
+          ) : operations && operations.length > 0 ? (
+            /* 5. Queue / Sequential Operations */
+            <div
+              className="flex flex-wrap justify-center gap-2 rounded-xl border border-border bg-surface p-3"
+              role="group"
+              aria-label={problem.display}
+            >
+              {operations.map((op, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-panel px-2.5 py-1 font-mono text-xs sm:text-sm font-semibold text-text"
+                >
+                  <span className="text-[11px] font-normal text-text-secondary">{idx + 1}.</span>
+                  {op}
                 </span>
               ))}
             </div>

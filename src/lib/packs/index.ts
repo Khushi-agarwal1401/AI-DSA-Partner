@@ -1,10 +1,14 @@
 import { binarySearchPack } from './binary-search';
 import { PRACTICE_PACKS } from './practice-packs';
+import { MORE_PRACTICE_PACKS } from './more-practice-packs';
+import { BASIC_PRACTICE_PACKS } from './basic-practice-packs';
 import type { ProblemPack } from './types';
 
 const ALL_PACKS: Record<string, ProblemPack> = {
   'binary-search': binarySearchPack,
+  ...Object.fromEntries(BASIC_PRACTICE_PACKS.map((pack) => [pack.id, pack])),
   ...Object.fromEntries(PRACTICE_PACKS.map((pack) => [pack.id, pack])),
+  ...Object.fromEntries(MORE_PRACTICE_PACKS.map((pack) => [pack.id, pack])),
 };
 
 const DEFAULT_PACK_ID = 'binary-search';
