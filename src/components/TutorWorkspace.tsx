@@ -251,7 +251,7 @@ export function TutorWorkspace() {
     <div className="min-h-screen flex flex-col bg-surface">
       {/* Top Navigation & Progress Header */}
       <header className="sticky top-0 z-20 border-b border-border bg-surface-elevated/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <TutorLogo className="h-10 w-10 shrink-0 rounded-xl shadow-xs" />
             <div>
@@ -286,7 +286,7 @@ export function TutorWorkspace() {
       </header>
 
       {/* Main Workspace: centered chat in lobby, split-screen once topic is opened */}
-      <main className="mx-auto flex-1 w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+      <main className="mx-auto flex-1 w-full max-w-[1480px] px-4 py-4 sm:px-6 sm:py-6">
         {hasSidePanel ? (
           <motion.div
             key="split-workspace"
@@ -329,7 +329,7 @@ export function TutorWorkspace() {
         ) : (
           <motion.div
             key="lobby-workspace"
-            className="mx-auto flex max-w-3xl flex-col gap-3 min-h-[520px] lg:h-[calc(100dvh-7.25rem)]"
+            className="mx-auto flex max-w-6xl flex-col gap-3 min-h-[520px] lg:h-[calc(100dvh-7.25rem)]"
             variants={fadeIn}
             initial="hidden"
             animate="show"

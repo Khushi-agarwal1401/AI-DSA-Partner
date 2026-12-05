@@ -61,7 +61,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
       </div>
 
       <div
-        className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-3 ${
+        className={`max-w-[88%] sm:max-w-[84%] rounded-2xl px-4 py-3 ${
           isUser
             ? 'rounded-tr-sm bg-low-pointer text-white'
             : isFallback
